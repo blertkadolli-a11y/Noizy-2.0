@@ -1,0 +1,2750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOIZY — From Streets to Legend</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Syne:wght@500;600;700&family=Manrope:wght@200;300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <style>
+    /* ============================================
+       RESET & BASE
+    ============================================ */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      /* UNIFIED PALETTE — only 3 colors now */
+      --black: #0a0908;
+      --cream: #f5f1e8;
+      --gold: #c9a227;
+      --red: #c8312b;
+
+      /* Derived tones */
+      --cream-60: rgba(245, 241, 232, 0.6);
+      --cream-40: rgba(245, 241, 232, 0.4);
+      --cream-20: rgba(245, 241, 232, 0.2);
+      --cream-10: rgba(245, 241, 232, 0.1);
+      --cream-05: rgba(245, 241, 232, 0.05);
+
+      /* FONTS */
+      --font-display: 'Archivo Black', sans-serif;
+      --font-serif: 'Syne', sans-serif;
+      --font-body: 'Manrope', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+
+      /* UNIFIED EASING & TIMING */
+      --ease: cubic-bezier(0.25, 1, 0.5, 1);
+      --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+      
+      /* SPACING SCALE */
+      --s-xs: 0.5rem;
+      --s-sm: 1rem;
+      --s-md: 2rem;
+      --s-lg: 4rem;
+      --s-xl: 8rem;
+      --s-xxl: 12rem;
+    }
+
+    html {
+      background: var(--black);
+    }
+
+    section[id] {
+      scroll-margin-top: 80px;
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--black);
+      color: var(--cream);
+      overflow-x: hidden;
+      cursor: none;
+      font-weight: 300;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    @media (hover: none) and (pointer: coarse) {
+      body { cursor: auto; }
+      .cursor, .cursor-follower { display: none !important; }
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: none;
+      border: none;
+      background: none;
+      color: inherit;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+      cursor: none;
+    }
+
+    ::selection {
+      background: var(--gold);
+      color: var(--black);
+    }
+
+    /* ============================================
+       VERY SUBTLE GRAIN (reduced from 0.06 → 0.025)
+    ============================================ */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9998;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: overlay;
+    }
+
+    /* ============================================
+       CUSTOM CURSOR — smaller, slower, more subtle
+    ============================================ */
+    .cursor {
+      position: fixed;
+      width: 4px;
+      height: 4px;
+      background: var(--cream);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 10000;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      transition: opacity 0.4s var(--ease);
+    }
+
+    .cursor-follower {
+      position: fixed;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--cream);
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: difference;
+      transition: width 0.6s var(--ease), height 0.6s var(--ease), opacity 0.4s var(--ease);
+    }
+
+    .cursor-follower.grow {
+      width: 52px;
+      height: 52px;
+    }
+
+    .cursor.hidden,
+    .cursor-follower.hidden {
+      opacity: 0;
+    }
+
+    /* ============================================
+       PRELOADER — simplified, gentler
+    ============================================ */
+    .preloader {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 10001;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2.5rem;
+    }
+
+    .preloader-word {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 5vw, 4rem);
+      color: var(--cream);
+      letter-spacing: 0.35em;
+      opacity: 0;
+      transform: translateY(10px);
+    }
+
+    .preloader-bar-container {
+      width: 180px;
+      height: 1px;
+      background: var(--cream-10);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .preloader-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      width: 0%;
+      background: var(--cream);
+    }
+
+    .preloader-percent {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--cream-40);
+      letter-spacing: 0.3em;
+    }
+
+    /* ============================================
+       NAVIGATION
+    ============================================ */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+      padding: 2.5rem 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      mix-blend-mode: difference;
+      transition: transform 0.8s var(--ease-smooth);
+    }
+
+    nav.hidden {
+      transform: translateY(-110%);
+    }
+
+    .nav-logo {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      letter-spacing: 0.35em;
+      color: var(--cream);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 3rem;
+    }
+
+    .nav-link {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream);
+      position: relative;
+      padding: 0.5rem 0;
+    }
+
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 1px;
+      background: var(--cream);
+      transition: width 0.8s var(--ease);
+    }
+
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Mobile menu toggle — hidden on desktop */
+    .nav-toggle {
+      display: none;
+      width: 32px;
+      height: 32px;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-end;
+      gap: 7px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 0;
+      z-index: 1001;
+    }
+
+    .nav-toggle span {
+      display: block;
+      width: 28px;
+      height: 1.5px;
+      background: var(--cream);
+      transition: transform 0.6s var(--ease-smooth), opacity 0.4s var(--ease);
+      transform-origin: center;
+    }
+
+    .nav-toggle span:nth-child(2) {
+      width: 20px;
+    }
+
+    .nav-toggle.open span:nth-child(1) {
+      transform: translateY(8.5px) rotate(45deg);
+      width: 28px;
+    }
+
+    .nav-toggle.open span:nth-child(2) {
+      opacity: 0;
+    }
+
+    .nav-toggle.open span:nth-child(3) {
+      transform: translateY(-8.5px) rotate(-45deg);
+    }
+
+    /* Fullscreen mobile menu */
+    .nav-menu {
+      position: fixed;
+      inset: 0;
+      background: var(--black);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.6s var(--ease);
+    }
+
+    .nav-menu.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .nav-menu a {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 8vw, 3.5rem);
+      letter-spacing: 0.05em;
+      color: var(--cream);
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.6s var(--ease), transform 0.8s var(--ease-smooth), color 0.4s var(--ease);
+    }
+
+    .nav-menu a:hover {
+      color: var(--gold);
+    }
+
+    .nav-menu.open a {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .nav-menu.open a:nth-child(1) { transition-delay: 0.15s; }
+    .nav-menu.open a:nth-child(2) { transition-delay: 0.22s; }
+    .nav-menu.open a:nth-child(3) { transition-delay: 0.29s; }
+    .nav-menu.open a:nth-child(4) { transition-delay: 0.36s; }
+    .nav-menu.open a:nth-child(5) { transition-delay: 0.43s; }
+
+    .nav-menu-footer {
+      position: absolute;
+      bottom: 2.5rem;
+      left: 1.5rem;
+      right: 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream-40);
+      opacity: 0;
+      transition: opacity 0.6s var(--ease) 0.5s;
+    }
+
+    .nav-menu.open .nav-menu-footer {
+      opacity: 1;
+    }
+
+    @media (max-width: 768px) {
+      nav { padding: 1.5rem; }
+      .nav-links { display: none; }
+      .nav-toggle { display: flex; }
+    }
+
+    /* ============================================
+       HERO — removed frame, cleaner
+    ============================================ */
+    .hero {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      min-height: 700px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .hero-bg img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      transform: scale(1.1);
+      will-change: transform;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background:
+        linear-gradient(180deg, rgba(10, 9, 8, 0.45) 0%, rgba(10, 9, 8, 0.15) 40%, rgba(10, 9, 8, 0.9) 100%);
+    }
+
+    .hero-corners {
+      position: absolute;
+      top: 2.5rem;
+      left: 3rem;
+      right: 3rem;
+      z-index: 3;
+      display: flex;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hero-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-60);
+      text-transform: uppercase;
+      opacity: 0;
+    }
+
+    .hero-content {
+      position: absolute;
+      inset: 0;
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 2rem;
+    }
+
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 22vw, 22rem);
+      letter-spacing: 0.08em;
+      line-height: 0.85;
+      color: var(--cream);
+      display: flex;
+      overflow: hidden;
+    }
+
+    .hero-title .letter {
+      display: inline-block;
+      transform: translateY(110%);
+      will-change: transform;
+    }
+
+    .hero-tagline {
+      margin-top: 2.5rem;
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      opacity: 0;
+    }
+
+    .hero-tagline-line {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .hero-tagline span {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--cream-60);
+    }
+
+    .hero-bottom {
+      position: absolute;
+      bottom: 3.5rem;
+      left: 3rem;
+      right: 3rem;
+      z-index: 5;
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 3rem;
+      align-items: end;
+      opacity: 0;
+    }
+
+    .hero-stat {
+      border-top: 1px solid var(--cream-20);
+      padding-top: 1.25rem;
+    }
+
+    .hero-stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 4vw, 3rem);
+      color: var(--cream);
+      line-height: 1;
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-stat-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream-40);
+    }
+
+    .hero-scroll {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-60);
+      text-transform: uppercase;
+      writing-mode: vertical-rl;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .hero-scroll::after {
+      content: '';
+      width: 1px;
+      height: 40px;
+      background: var(--cream-40);
+      animation: scrollLine 3s var(--ease-smooth) infinite;
+      writing-mode: horizontal-tb;
+    }
+
+    @keyframes scrollLine {
+      0% { transform: scaleY(0); transform-origin: top; }
+      50% { transform: scaleY(1); transform-origin: top; }
+      50.01% { transform-origin: bottom; }
+      100% { transform: scaleY(0); transform-origin: bottom; }
+    }
+
+    @media (max-width: 768px) {
+      .hero-corners { top: 1.5rem; left: 1.5rem; right: 1.5rem; }
+      .hero-bottom { 
+        grid-template-columns: 1fr 1fr; 
+        gap: 1.5rem; 
+        left: 1.5rem; 
+        right: 1.5rem; 
+        bottom: 2rem;
+      }
+      .hero-scroll { display: none; }
+    }
+
+    /* ============================================
+       MARQUEE — simplified, no stars, slower
+    ============================================ */
+    .marquee {
+      background: var(--black);
+      border-top: 1px solid var(--cream-10);
+      border-bottom: 1px solid var(--cream-10);
+      padding: 2.5rem 0;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .marquee-track {
+      display: inline-flex;
+      gap: 4rem;
+      animation: marqueeScroll 80s linear infinite;
+      padding-right: 4rem;
+    }
+
+    @keyframes marqueeScroll {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+
+    .marquee-item {
+      font-family: var(--font-display);
+      font-size: clamp(1.75rem, 4vw, 3rem);
+      color: var(--cream);
+      letter-spacing: 0.06em;
+      display: inline-flex;
+      align-items: center;
+      gap: 4rem;
+    }
+
+    .marquee-dot {
+      color: var(--gold);
+      font-size: 0.5em;
+      opacity: 0.8;
+    }
+
+    /* ============================================
+       UNIFIED SECTION HEADER
+    ============================================ */
+    section {
+      position: relative;
+    }
+
+    .section-header {
+      padding: var(--s-xl) 3rem var(--s-lg);
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 4rem;
+      align-items: end;
+      border-bottom: 1px solid var(--cream-10);
+    }
+
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-40);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .section-label::before {
+      content: '';
+      width: 32px;
+      height: 1px;
+      background: var(--gold);
+    }
+
+    .section-title {
+      font-family: var(--font-display);
+      font-size: clamp(3rem, 7.5vw, 6.5rem);
+      line-height: 0.95;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+    }
+
+    .section-title .italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--gold);
+    }
+
+    @media (max-width: 768px) {
+      .section-header { 
+        grid-template-columns: 1fr; 
+        padding: 5rem 1.5rem 3rem; 
+        gap: 2rem;
+      }
+    }
+
+    /* ============================================
+       JOURNEY — consistent with global pattern
+    ============================================ */
+    .journey {
+      background: var(--black);
+      padding-bottom: var(--s-xl);
+    }
+
+    .journey-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5rem;
+      padding: var(--s-xl) 3rem;
+      align-items: center;
+      border-bottom: 1px solid var(--cream-10);
+    }
+
+    .journey-item:nth-child(even) {
+      direction: rtl;
+    }
+
+    .journey-item:nth-child(even) > * {
+      direction: ltr;
+    }
+
+    .journey-image {
+      position: relative;
+      aspect-ratio: 4/5;
+      overflow: hidden;
+      clip-path: inset(100% 0 0 0);
+      will-change: clip-path;
+    }
+
+    .journey-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform: scale(1.15);
+      will-change: transform;
+      filter: brightness(0.92);
+    }
+
+    .journey-year-tag {
+      position: absolute;
+      top: 1.5rem;
+      left: 1.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--cream);
+      z-index: 2;
+      text-transform: uppercase;
+    }
+
+    .journey-content .journey-meta {
+      display: flex;
+      gap: 1.5rem;
+      align-items: center;
+      margin-bottom: 2.5rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-40);
+      text-transform: uppercase;
+    }
+
+    .journey-meta-dot {
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+    }
+
+    .journey-year-huge {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 11vw, 10rem);
+      line-height: 0.85;
+      color: var(--cream);
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.02em;
+    }
+
+    .journey-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-style: italic;
+      font-size: clamp(1.5rem, 2.8vw, 2.25rem);
+      color: var(--gold);
+      margin-bottom: 2rem;
+      line-height: 1.2;
+    }
+
+    .journey-desc {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      line-height: 1.7;
+      color: var(--cream-60);
+      max-width: 460px;
+      font-weight: 300;
+    }
+
+    @media (max-width: 768px) {
+      .journey-item { 
+        grid-template-columns: 1fr; 
+        padding: 4rem 1.5rem; 
+        gap: 3rem;
+      }
+      .journey-item:nth-child(even) { direction: ltr; }
+    }
+
+    /* ============================================
+       LYRICS — simpler, no ghost background
+    ============================================ */
+    .lyrics {
+      padding: var(--s-xxl) 3rem;
+      background: var(--black);
+      position: relative;
+    }
+
+    .lyrics-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .lyrics-line {
+      font-family: var(--font-display);
+      font-size: clamp(2.5rem, 7.5vw, 6.5rem);
+      line-height: 1.05;
+      letter-spacing: -0.01em;
+      color: var(--cream);
+      overflow: hidden;
+      margin-bottom: 0.3em;
+    }
+
+    .lyrics-line .word {
+      display: inline-block;
+      transform: translateY(110%);
+      will-change: transform;
+      padding: 0 0.15em;
+    }
+
+    .lyrics-line .word.italic {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      color: var(--gold);
+    }
+
+    /* ============================================
+       MUSIC — horizontal showcase, editorial luxury
+    ============================================ */
+    .music {
+      background: var(--black);
+      padding-bottom: var(--s-xl);
+      overflow: hidden;
+    }
+
+    /* Strip above the carousel: counter + scroll hint */
+    .music-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 3rem 3rem 0;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream-40);
+    }
+
+    .music-meta-line {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .music-meta-line::before {
+      content: '';
+      width: 24px;
+      height: 1px;
+      background: var(--cream-20);
+    }
+
+    .album-track-wrap {
+      padding: 4rem 0 3rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      cursor: none;
+    }
+
+    .album-track-wrap::-webkit-scrollbar { display: none; }
+
+    .album-track {
+      display: flex;
+      gap: 4rem;
+      padding: 0 3rem;
+      width: max-content;
+    }
+
+    .album-card {
+      width: 440px;
+      flex-shrink: 0;
+      cursor: none;
+      position: relative;
+      transition: transform 1s var(--ease-smooth);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .album-card:hover {
+      transform: translateY(-12px);
+    }
+
+    .album-art {
+      width: 100%;
+      aspect-ratio: 1;
+      overflow: hidden;
+      position: relative;
+      background: var(--cream-05);
+      margin-bottom: 2rem;
+      /* Subtle shadow at rest — barely there */
+      box-shadow: 0 8px 24px -8px rgba(0, 0, 0, 0.4);
+      transition: box-shadow 1s var(--ease-smooth);
+    }
+
+    .album-card:hover .album-art {
+      /* Soft, large, slightly gold-tinted shadow on hover */
+      box-shadow: 
+        0 30px 60px -20px rgba(0, 0, 0, 0.5),
+        0 20px 40px -15px rgba(201, 162, 39, 0.15);
+    }
+
+    .album-art img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.4s var(--ease-smooth);
+      /* No filter — show artwork as-is, full color */
+    }
+
+    .album-card:hover .album-art img {
+      transform: scale(1.04);
+    }
+
+    /* Metadata overlay — sits over artwork, fades in on hover */
+    .album-overlay {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+      z-index: 2;
+      padding: 0.6rem 0.9rem;
+      background: rgba(10, 9, 8, 0.85);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 241, 232, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.25em;
+      color: var(--cream);
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease-smooth);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    .album-card:hover .album-overlay {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .album-overlay-dot {
+      display: inline-block;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      margin: 0 0.6rem;
+      vertical-align: middle;
+      transform: translateY(-1px);
+    }
+
+    .album-details {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .album-row-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-40);
+      text-transform: uppercase;
+    }
+
+    .album-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      letter-spacing: 0.02em;
+      line-height: 1;
+      color: var(--cream);
+    }
+
+    .album-listen {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream-60);
+      transition: color 0.6s var(--ease), gap 0.6s var(--ease);
+      margin-top: 0.5rem;
+      width: fit-content;
+    }
+
+    .album-listen::after {
+      content: '→';
+      transition: transform 0.6s var(--ease);
+    }
+
+    .album-card:hover .album-listen {
+      color: var(--gold);
+      gap: 1rem;
+    }
+
+    .album-card:hover .album-listen::after {
+      transform: translateX(4px);
+    }
+
+    @media (max-width: 768px) {
+      .music-meta { padding: 2rem 1.5rem 0; font-size: 0.6rem; }
+      .album-track { padding: 0 1.5rem; gap: 2rem; }
+      .album-card { width: 280px; }
+      .album-card:hover { transform: none; }
+    }
+
+    /* ============================================
+       SHOP — cream section, breaks the dark, more impact
+    ============================================ */
+    .shop {
+      background: var(--cream);
+      color: var(--black);
+      padding-bottom: var(--s-xl);
+    }
+
+    .shop .section-header {
+      border-bottom-color: rgba(10, 9, 8, 0.1);
+    }
+
+    .shop .section-label {
+      color: rgba(10, 9, 8, 0.5);
+    }
+
+    .shop .section-title {
+      color: var(--black);
+    }
+
+    .shop .section-title .italic {
+      color: var(--gold);
+    }
+
+    .shop-track-wrap {
+      padding: 4rem 0 2rem;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .shop-track-wrap::-webkit-scrollbar { display: none; }
+
+    .shop-track {
+      display: flex;
+      gap: 2rem;
+      padding: 0 3rem;
+      width: max-content;
+    }
+
+    .shop-item {
+      width: 320px;
+      flex-shrink: 0;
+      cursor: none;
+      transition: transform 1s var(--ease-smooth);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+    }
+
+    .shop-item:hover {
+      transform: translateY(-8px);
+    }
+
+    .shop-item-img {
+      width: 100%;
+      aspect-ratio: 4/5;
+      background: #e8e4da;
+      overflow: hidden;
+      margin-bottom: 1.25rem;
+      position: relative;
+    }
+
+    .shop-item-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.4s var(--ease-smooth);
+    }
+
+    .shop-item:hover .shop-item-img img {
+      transform: scale(1.04);
+    }
+
+    .shop-item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      padding: 0 0.25rem;
+    }
+
+    .shop-item-name {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      letter-spacing: 0.02em;
+      line-height: 1.2;
+      max-width: 70%;
+      color: var(--black);
+    }
+
+    .shop-item-price {
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 400;
+      color: var(--black);
+    }
+
+    .shop-item-cat {
+      font-family: var(--font-mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: rgba(10, 9, 8, 0.5);
+      margin-top: 0.5rem;
+    }
+
+    .shop-footer {
+      padding: 3rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(10, 9, 8, 0.1);
+      margin-top: 3rem;
+    }
+
+    .shop-footer-note {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: rgba(10, 9, 8, 0.6);
+      text-transform: uppercase;
+    }
+
+    .shop-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--black);
+      border-bottom: 1px solid var(--black);
+      padding-bottom: 0.25rem;
+      position: relative;
+    }
+
+    /* ============================================
+       TOUR — cream fill on hover, text inverts to black
+    ============================================ */
+    .tour {
+      background: var(--black);
+      padding-bottom: var(--s-xl);
+    }
+
+    .tour-list {
+      padding: 0 3rem;
+      margin-top: 4rem;
+    }
+
+    .tour-item {
+      display: grid;
+      grid-template-columns: 80px 1fr 2fr auto;
+      gap: 3rem;
+      align-items: center;
+      padding: 2.5rem 1.5rem;
+      border-bottom: 1px solid var(--cream-10);
+      position: relative;
+      transition: padding 1s var(--ease-smooth);
+    }
+
+    .tour-item::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--cream);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 1s var(--ease-smooth);
+      z-index: 0;
+    }
+
+    .tour-item:hover::before {
+      transform: scaleX(1);
+    }
+
+    .tour-item:hover {
+      padding-left: 3rem;
+    }
+
+    .tour-item > * {
+      position: relative;
+      z-index: 1;
+      transition: color 0.8s var(--ease-smooth), border-color 0.8s var(--ease-smooth);
+    }
+
+    .tour-item:hover .tour-num,
+    .tour-item:hover .tour-date,
+    .tour-item:hover .tour-venue,
+    .tour-item:hover .tour-city,
+    .tour-item:hover .tour-btn {
+      color: var(--black);
+    }
+
+    .tour-item:hover .tour-btn {
+      border-color: var(--black);
+    }
+
+    /* SOLD OUT rows — red fill on hover, text stays light */
+    .tour-item:has(.sold-out)::before {
+      background: var(--red);
+    }
+
+    .tour-item:has(.sold-out):hover .tour-num,
+    .tour-item:has(.sold-out):hover .tour-date,
+    .tour-item:has(.sold-out):hover .tour-venue,
+    .tour-item:has(.sold-out):hover .tour-city {
+      color: var(--cream);
+    }
+
+    .tour-item:has(.sold-out):hover .tour-btn.sold-out {
+      color: var(--cream);
+      border-color: var(--cream);
+    }
+
+    .tour-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-40);
+    }
+
+    .tour-date {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .tour-venue-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .tour-venue {
+      font-family: var(--font-display);
+      font-size: clamp(1.3rem, 2.2vw, 1.85rem);
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .tour-city {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-60);
+      text-transform: uppercase;
+    }
+
+    .tour-btn {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream);
+      padding: 0.75rem 1.5rem;
+      border: 1px solid var(--cream-20);
+      white-space: nowrap;
+    }
+
+    .tour-btn.sold-out {
+      color: var(--cream-40);
+      border-color: var(--cream-20);
+      pointer-events: none;
+    }
+
+    .tour-item:hover .tour-btn.sold-out {
+      color: rgba(10, 9, 8, 0.4);
+      border-color: rgba(10, 9, 8, 0.2);
+    }
+
+    @media (max-width: 768px) {
+      .tour-list { padding: 0 1.5rem; }
+      .tour-item { 
+        grid-template-columns: 1fr; 
+        gap: 0.5rem;
+        padding: 2rem 0;
+      }
+      .tour-item::before { display: none; }
+      .tour-item:hover { padding-left: 0; }
+      .tour-num { display: none; }
+    }
+
+    /* ============================================
+       GALLERY — bento kept, simpler captions
+    ============================================ */
+    .gallery {
+      background: var(--black);
+      padding-bottom: var(--s-xl);
+    }
+
+    .gallery-grid {
+      padding: 4rem 3rem;
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 1.5rem;
+      grid-auto-rows: 100px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      cursor: none;
+    }
+
+    .gallery-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 1.4s var(--ease-smooth), filter 0.8s var(--ease);
+      filter: grayscale(0.4);
+    }
+
+    .gallery-item:hover img {
+      transform: scale(1.04);
+      filter: grayscale(0);
+    }
+
+    .gallery-caption {
+      position: absolute;
+      bottom: 1.25rem;
+      left: 1.25rem;
+      right: 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      z-index: 2;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.8s var(--ease);
+    }
+
+    .gallery-item:hover .gallery-caption {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .gallery-caption-text {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--cream);
+    }
+
+    .gallery-caption-num {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      color: var(--cream-60);
+      letter-spacing: 0.2em;
+    }
+
+    /* Bento layout */
+    .g1 { grid-column: span 5; grid-row: span 5; }
+    .g2 { grid-column: span 4; grid-row: span 4; }
+    .g3 { grid-column: span 3; grid-row: span 5; }
+    .g4 { grid-column: span 4; grid-row: span 4; }
+    .g5 { grid-column: span 3; grid-row: span 3; }
+    .g6 { grid-column: span 5; grid-row: span 4; }
+    .g7 { grid-column: span 4; grid-row: span 5; }
+    .g8 { grid-column: span 4; grid-row: span 4; }
+    .g9 { grid-column: span 4; grid-row: span 3; }
+    .g10 { grid-column: span 3; grid-row: span 4; }
+    .g11 { grid-column: span 5; grid-row: span 4; }
+    .g12 { grid-column: span 4; grid-row: span 4; }
+
+    @media (max-width: 1024px) {
+      .gallery-grid { 
+        grid-template-columns: repeat(6, 1fr);
+        grid-auto-rows: 80px;
+      }
+      .g1, .g6, .g11 { grid-column: span 4; grid-row: span 4; }
+      .g2, .g4, .g8, .g12 { grid-column: span 3; grid-row: span 3; }
+      .g3, .g7, .g10 { grid-column: span 3; grid-row: span 4; }
+      .g5, .g9 { grid-column: span 3; grid-row: span 3; }
+    }
+
+    @media (max-width: 640px) {
+      .gallery-grid { 
+        grid-template-columns: 1fr;
+        padding: 2rem 1.5rem;
+        grid-auto-rows: auto;
+      }
+      .gallery-item { grid-column: span 1 !important; grid-row: auto !important; aspect-ratio: 4/5; }
+    }
+
+    /* ============================================
+       FOOTER
+    ============================================ */
+    footer {
+      background: var(--black);
+      padding: var(--s-xl) 3rem 2rem;
+      border-top: 1px solid var(--cream-10);
+      overflow: hidden;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 4rem;
+      padding-bottom: 5rem;
+      border-bottom: 1px solid var(--cream-10);
+    }
+
+    .footer-tagline {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-weight: 500;
+      font-size: 1.2rem;
+      line-height: 1.5;
+      color: var(--cream-60);
+      max-width: 420px;
+    }
+
+    .footer-col h4 {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--cream-40);
+      margin-bottom: 1.25rem;
+    }
+
+    .footer-col a {
+      display: block;
+      font-family: var(--font-body);
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: var(--cream);
+      margin-bottom: 0.75rem;
+      transition: color 0.6s var(--ease);
+    }
+
+    .footer-col a:hover {
+      color: var(--gold);
+    }
+
+    .footer-massive {
+      font-family: var(--font-display);
+      font-size: clamp(5rem, 22vw, 22rem);
+      letter-spacing: -0.02em;
+      color: transparent;
+      -webkit-text-stroke: 1px var(--cream-20);
+      line-height: 0.8;
+      padding-top: 4rem;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .footer-base {
+      padding-top: 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--cream-40);
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 768px) {
+      footer { padding: 4rem 1.5rem 2rem; }
+      .footer-grid { 
+        grid-template-columns: 1fr; 
+        gap: 2.5rem;
+        padding-bottom: 3rem;
+      }
+      .footer-base { 
+        flex-direction: column; 
+        gap: 1rem; 
+        text-align: center;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- CUSTOM CURSOR -->
+  <div class="cursor"></div>
+  <div class="cursor-follower"></div>
+
+  <!-- PRELOADER — simplified -->
+  <div class="preloader" id="preloader">
+    <div class="preloader-word" id="preloaderWord">NOIZY</div>
+    <div class="preloader-bar-container">
+      <div class="preloader-bar" id="preloaderBar"></div>
+    </div>
+    <div class="preloader-percent" id="preloaderPercent">0</div>
+  </div>
+
+  <!-- NAVIGATION -->
+  <nav id="nav">
+    <a href="#" class="nav-logo">NOIZY</a>
+    <div class="nav-links">
+      <a href="#journey" class="nav-link">Journey</a>
+      <a href="#music" class="nav-link">Music</a>
+      <a href="#shop" class="nav-link">Shop</a>
+      <a href="#tour" class="nav-link">Tour</a>
+      <a href="#gallery" class="nav-link">Gallery</a>
+    </div>
+    <button class="nav-toggle" id="navToggle" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </nav>
+
+  <!-- FULLSCREEN MOBILE MENU -->
+  <div class="nav-menu" id="navMenu">
+    <a href="#journey" data-menu-link>Journey</a>
+    <a href="#music" data-menu-link>Music</a>
+    <a href="#shop" data-menu-link>Shop</a>
+    <a href="#tour" data-menu-link>Tour</a>
+    <a href="#gallery" data-menu-link>Gallery</a>
+    <div class="nav-menu-footer">
+      <span>Pristina · Worldwide</span>
+      <span>Est · 2009</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg">
+      <img src="images/hero/hero.jpg" alt="Noizy on stage" id="heroImg">
+    </div>
+    <div class="hero-overlay"></div>
+    
+    <div class="hero-corners">
+      <div class="hero-label">EST · 2009 — PRISTINA</div>
+      <div class="hero-label">ALBUM · ICON / 2025</div>
+    </div>
+
+    <div class="hero-content">
+      <h1 class="hero-title">
+        <span class="letter">N</span><span class="letter">O</span><span class="letter">I</span><span class="letter">Z</span><span class="letter">Y</span>
+      </h1>
+      <div class="hero-tagline">
+        <div class="hero-tagline-line"></div>
+        <span>From the streets to the throne</span>
+        <div class="hero-tagline-line"></div>
+      </div>
+    </div>
+
+    <div class="hero-bottom">
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-target="150" data-suffix="M+">0</div>
+        <div class="hero-stat-label">Streams Worldwide</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-target="20" data-suffix="×">0</div>
+        <div class="hero-stat-label">Platinum Records</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num" data-target="75" data-suffix="+">0</div>
+        <div class="hero-stat-label">Sold Out Shows</div>
+      </div>
+      <div class="hero-scroll">Scroll</div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="marquee-item">From the streets</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">To the throne</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Albanian legend</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Icon / 2025</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">From the streets</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">To the throne</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Albanian legend</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Icon / 2025</span>
+      <span class="marquee-dot">●</span>
+    </div>
+  </div>
+
+  <!-- JOURNEY -->
+  <section class="journey" id="journey">
+    <div class="section-header">
+      <div class="section-label">01 — The Journey</div>
+      <h2 class="section-title">A decade of <span class="italic">dominance.</span></h2>
+    </div>
+
+    <div class="journey-item">
+      <div class="journey-image">
+        <div class="journey-year-tag">Chapter 01</div>
+        <img src="images/gallery/img-4223.jpg" alt="2009 beginning">
+      </div>
+      <div class="journey-content">
+        <div class="journey-meta">
+          <span>2009</span>
+          <div class="journey-meta-dot"></div>
+          <span>Debut album</span>
+        </div>
+        <div class="journey-year-huge">2009</div>
+        <h3 class="journey-title">"Pak me ndryshe" — a little different.</h3>
+        <p class="journey-desc">The beginning. Raw, unfiltered energy from the streets of Pristina. An album that didn't ask for permission and introduced Albanian rap to a generation that was ready to listen.</p>
+      </div>
+    </div>
+
+    <div class="journey-item">
+      <div class="journey-image">
+        <div class="journey-year-tag">Chapter 02</div>
+        <img src="images/gallery/img-4224.jpg" alt="2010 most wanted">
+      </div>
+      <div class="journey-content">
+        <div class="journey-meta">
+          <span>2010</span>
+          <div class="journey-meta-dot"></div>
+          <span>Breakout</span>
+        </div>
+        <div class="journey-year-huge">2010</div>
+        <h3 class="journey-title">"Most Wanted." The streets were listening.</h3>
+        <p class="journey-desc">Every track a statement. Every verse a receipt. Noizy became the most wanted voice in Albanian hip-hop — not by accident, but by relentless force of will.</p>
+      </div>
+    </div>
+
+    <div class="journey-item">
+      <div class="journey-image">
+        <div class="journey-year-tag">Chapter 03</div>
+        <img src="images/gallery/img-4220.jpg" alt="2014 the leader">
+      </div>
+      <div class="journey-content">
+        <div class="journey-meta">
+          <span>2014</span>
+          <div class="journey-meta-dot"></div>
+          <span>The Leader</span>
+        </div>
+        <div class="journey-year-huge">2014</div>
+        <h3 class="journey-title">Not an artist anymore — a movement.</h3>
+        <p class="journey-desc">Two albums in one year. "The Leader" and "The Hardest in the Market." Not a coincidence — a declaration. He defined a culture, then outran it.</p>
+      </div>
+    </div>
+
+    <div class="journey-item">
+      <div class="journey-image">
+        <div class="journey-year-tag">Chapter 04</div>
+        <img src="images/gallery/img-4227.jpg" alt="2020 epoka">
+      </div>
+      <div class="journey-content">
+        <div class="journey-meta">
+          <span>2020</span>
+          <div class="journey-meta-dot"></div>
+          <span>New era</span>
+        </div>
+        <div class="journey-year-huge">2020</div>
+        <h3 class="journey-title">"Epoka" — his own era, on his own terms.</h3>
+        <p class="journey-desc">Evolution of sound, maturity of message. Platinum records. Sold-out arenas. The kid from the streets had built his own era, and the whole diaspora was living in it.</p>
+      </div>
+    </div>
+
+    <div class="journey-item">
+      <div class="journey-image">
+        <div class="journey-year-tag">Chapter 05</div>
+        <img src="images/hero/hero.jpg" alt="2025 icon">
+      </div>
+      <div class="journey-content">
+        <div class="journey-meta">
+          <span>2025</span>
+          <div class="journey-meta-dot"></div>
+          <span>Legacy</span>
+        </div>
+        <div class="journey-year-huge">2025</div>
+        <h3 class="journey-title">"Icon." The final word.</h3>
+        <p class="journey-desc">From street fighter to cultural icon. The journey from nothing to legend — complete, and still going. This isn't the last chapter. It's the cover of the book.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- MARQUEE -->
+  <div class="marquee">
+    <div class="marquee-track">
+      <span class="marquee-item">Illyrian bloodline</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Est · 2017</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">We fly high</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Our legacy lives</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Illyrian bloodline</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Est · 2017</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">We fly high</span>
+      <span class="marquee-dot">●</span>
+      <span class="marquee-item">Our legacy lives</span>
+      <span class="marquee-dot">●</span>
+    </div>
+  </div>
+
+  <!-- LYRICS -->
+  <section class="lyrics">
+    <div class="lyrics-content">
+      <div class="lyrics-line">
+        <span class="word">From</span> <span class="word">the</span> <span class="word italic">streets,</span>
+      </div>
+      <div class="lyrics-line">
+        <span class="word">to</span> <span class="word">the</span> <span class="word italic">throne —</span>
+      </div>
+      <div class="lyrics-line">
+        <span class="word">never</span> <span class="word">looking</span> <span class="word">back.</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MUSIC -->
+  <section class="music" id="music">
+    <div class="section-header">
+      <div class="section-label">02 — Discography</div>
+      <h2 class="section-title">Nine albums. One <span class="italic">legacy.</span></h2>
+    </div>
+
+    <div class="music-meta">
+      <div class="music-meta-line">2009 — 2025</div>
+      <div>Drag · Scroll</div>
+    </div>
+
+    <div class="album-track-wrap" id="albumTrackWrap">
+      <div class="album-track">
+        <a href="https://open.spotify.com/album/2HNhkXshIPcTAULh837n69" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">19 Tracks<span class="album-overlay-dot"></span>55 Min</div>
+            <img src="images/albums/icon-2025.png" alt="Icon" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2025</span>
+              <span>09 / 09</span>
+            </div>
+            <h3 class="album-title">ICON</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/4iLm0b2BMkkeVLhcMgLij0" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">22 Tracks<span class="album-overlay-dot"></span>1 Hr 5 Min</div>
+            <img src="images/albums/alpha-2023.png" alt="Alpha" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2023</span>
+              <span>08 / 09</span>
+            </div>
+            <h3 class="album-title">ALPHA</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/3HDZclvMHyaI1oR4Uryw4r" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">14 Tracks<span class="album-overlay-dot"></span>41 Min</div>
+            <img src="images/albums/epoka-2020.png" alt="Epoka" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2020</span>
+              <span>07 / 09</span>
+            </div>
+            <h3 class="album-title">EPOKA</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/4eMRQRydHp4IBQDvP2JGwG" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">Mixtape<span class="album-overlay-dot"></span>OTR Records</div>
+            <img src="images/albums/zin-city-2016.png" alt="Zin City" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2016</span>
+              <span>06 / 09</span>
+            </div>
+            <h3 class="album-title">ZIN CITY</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/1IHL49kZX4p34jS2dsFopi" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">11 Tracks<span class="album-overlay-dot"></span>38 Min</div>
+            <img src="images/albums/the-leader-2014.png" alt="The Leader" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2014</span>
+              <span>05 / 09</span>
+            </div>
+            <h3 class="album-title">THE LEADER</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/6lrzpqNJph5YZVFPzsSgGw" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">10 Tracks<span class="album-overlay-dot"></span>34 Min</div>
+            <img src="images/albums/hardest-2014.png" alt="The Hardest in the Market" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2014</span>
+              <span>04 / 09</span>
+            </div>
+            <h3 class="album-title">HARDEST IN THE MARKET</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/74O6TO8wuRgWWy7WwKrIXp" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">11 Tracks<span class="album-overlay-dot"></span>39 Min</div>
+            <img src="images/albums/living-your-dream-2011.png" alt="Living Your Dream" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2011</span>
+              <span>03 / 09</span>
+            </div>
+            <h3 class="album-title">LIVING YOUR DREAM</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/0AD85j8Bz0bn8R6EnO6L6V" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">9 Tracks<span class="album-overlay-dot"></span>36 Min</div>
+            <img src="images/albums/most-wanted-2010.png" alt="Most Wanted" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2010</span>
+              <span>02 / 09</span>
+            </div>
+            <h3 class="album-title">MOST WANTED</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+
+        <a href="https://open.spotify.com/album/2G5FexG8nKvFicGC1IFGCt" target="_blank" rel="noopener noreferrer" class="album-card">
+          <div class="album-art">
+            <div class="album-overlay">16 Tracks<span class="album-overlay-dot"></span>58 Min</div>
+            <img src="images/albums/pak-me-ndryshe-2009.png" alt="Pak me ndryshe" loading="lazy">
+          </div>
+          <div class="album-details">
+            <div class="album-row-top">
+              <span>2009</span>
+              <span>01 / 09</span>
+            </div>
+            <h3 class="album-title">PAK ME NDRYSHE</h3>
+            <span class="album-listen">Listen on Spotify</span>
+          </div>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- SHOP -->
+  <section class="shop" id="shop">
+    <div class="section-header">
+      <div class="section-label">03 — Illyrian Collection</div>
+      <h2 class="section-title">Worn by the <span class="italic">bloodline.</span></h2>
+    </div>
+
+    <div class="shop-track-wrap" id="shopTrackWrap">
+      <div class="shop-track">
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-forever-hoodie-white?variant=48525881606363" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/legacy-hoodie.png" alt="Legacy Hoodie">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">LEGACY HOODIE</div>
+              <div class="shop-item-cat">Unisex · Hoodie</div>
+            </div>
+            <div class="shop-item-price">€65</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/the-illyrian-hoodie-black?variant=48525886193883" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/illyrian-hoodie.png" alt="Illyrian Hoodie">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN HOODIE</div>
+              <div class="shop-item-cat">Unisex · Hoodie</div>
+            </div>
+            <div class="shop-item-price">€65</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-pop-t-shirt-white?variant=48541915807963" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/illyrian-tee-white.png" alt="Illyrian Tee White">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN TEE — WHITE</div>
+              <div class="shop-item-cat">Unisex · Tee</div>
+            </div>
+            <div class="shop-item-price">€35</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-pop-t-shirt-black?variant=48541956374747" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/illyrian-tee-black.png" alt="Illyrian Tee Black">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN TEE — BLACK</div>
+              <div class="shop-item-cat">Unisex · Tee</div>
+            </div>
+            <div class="shop-item-price">€35</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-banderole-t-shirt-black?variant=48570280771803" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/illyrian-line-tee.png" alt="Illyrian Line Tee">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN LINE TEE</div>
+              <div class="shop-item-cat">Unisex · Tee</div>
+            </div>
+            <div class="shop-item-price">€35</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-athlete-t-shirt-black?variant=48541961453787" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/bloodline-tee.png" alt="Bloodline Tee">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">BLOODLINE TEE</div>
+              <div class="shop-item-cat">Unisex · Tee</div>
+            </div>
+            <div class="shop-item-price">€35</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/womens-chest-logo-tee-white?variant=48570301579483" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/women-tee-white.png" alt="Women Tee White">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN TEE — WOMEN WHITE</div>
+              <div class="shop-item-cat">Women · Fitted Tee</div>
+            </div>
+            <div class="shop-item-price">€30</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/womens-chest-logo-tee-black?variant=48570301382875" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/women-tee-black.png" alt="Women Tee Black">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN TEE — WOMEN BLACK</div>
+              <div class="shop-item-cat">Women · Fitted Tee</div>
+            </div>
+            <div class="shop-item-price">€30</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/womens-ss26-mid-waist-black-shorts?variant=48576623018203" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/shorts-black.png" alt="Shorts Black">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">BLOODLINE SHORTS — BLACK</div>
+              <div class="shop-item-cat">Unisex · Shorts</div>
+            </div>
+            <div class="shop-item-price">€40</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/womens-ss26-mid-waist-white-shorts?variant=48576625705179" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/shorts-white.png" alt="Shorts White">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">BLOODLINE SHORTS — WHITE</div>
+              <div class="shop-item-cat">Unisex · Shorts</div>
+            </div>
+            <div class="shop-item-price">€40</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/new-arrivals/products/illyrian-classical-shorts-blue?variant=48570305741019" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/shorts-blue.png" alt="Shorts Blue">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">BLOODLINE SHORTS — BLUE</div>
+              <div class="shop-item-cat">Unisex · Shorts</div>
+            </div>
+            <div class="shop-item-price">€40</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/accessories/products/illyrian-patch-cap-navy" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/cap-front.png" alt="Illyrian Cap">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">ILLYRIAN CAP</div>
+              <div class="shop-item-cat">Accessory · Cap</div>
+            </div>
+            <div class="shop-item-price">€25</div>
+          </div>
+        </a>
+
+        <a class="shop-item" href="https://illyrianbloodline.com/collections/accessories/products/illyrian-patch-cap-navy" target="_blank" rel="noopener noreferrer">
+          <div class="shop-item-img">
+            <img src="images/shop/cap-side.png" alt="Bloodline Cap">
+          </div>
+          <div class="shop-item-row">
+            <div>
+              <div class="shop-item-name">BLOODLINE TEAM CAP</div>
+              <div class="shop-item-cat">Accessory · Cap</div>
+            </div>
+            <div class="shop-item-price">€25</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="shop-footer">
+      <div class="shop-footer-note">Free shipping · Europe</div>
+      <a href="#" class="shop-btn">View full collection →</a>
+    </div>
+  </section>
+
+  <!-- TOUR -->
+  <section class="tour" id="tour">
+    <div class="section-header">
+      <div class="section-label">04 — Live</div>
+      <h2 class="section-title">On tour. <span class="italic">Everywhere.</span></h2>
+    </div>
+
+    <div class="tour-list">
+      <div class="tour-item">
+        <div class="tour-num">001</div>
+        <div class="tour-date">15.05.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">Pristina Arena</div>
+          <div class="tour-city">Pristina, Kosovo</div>
+        </div>
+        <a href="#" class="tour-btn">Get tickets</a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-num">002</div>
+        <div class="tour-date">22.06.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">Air Albania Stadium</div>
+          <div class="tour-city">Tirana, Albania</div>
+        </div>
+        <a href="#" class="tour-btn sold-out">Sold out</a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-num">003</div>
+        <div class="tour-date">10.07.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">Hallenstadion</div>
+          <div class="tour-city">Zürich, Switzerland</div>
+        </div>
+        <a href="#" class="tour-btn">Get tickets</a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-num">004</div>
+        <div class="tour-date">28.08.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">Mercedes-Benz Arena</div>
+          <div class="tour-city">Berlin, Germany</div>
+        </div>
+        <a href="#" class="tour-btn">Get tickets</a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-num">005</div>
+        <div class="tour-date">12.09.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">Ziggo Dome</div>
+          <div class="tour-city">Amsterdam, Netherlands</div>
+        </div>
+        <a href="#" class="tour-btn">Get tickets</a>
+      </div>
+
+      <div class="tour-item">
+        <div class="tour-num">006</div>
+        <div class="tour-date">05.10.26</div>
+        <div class="tour-venue-wrap">
+          <div class="tour-venue">The O2</div>
+          <div class="tour-city">London, United Kingdom</div>
+        </div>
+        <a href="#" class="tour-btn">Get tickets</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery" id="gallery">
+    <div class="section-header">
+      <div class="section-label">05 — Archive</div>
+      <h2 class="section-title">Moments from <span class="italic">the road.</span></h2>
+    </div>
+
+    <div class="gallery-grid">
+      <div class="gallery-item g1">
+        <img src="images/hero/hero.jpg" alt="Stage">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">On stage — 2024</span>
+          <span class="gallery-caption-num">001</span>
+        </div>
+      </div>
+      <div class="gallery-item g2">
+        <img src="images/gallery/img-4217.jpg" alt="Beach">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Golden hour</span>
+          <span class="gallery-caption-num">002</span>
+        </div>
+      </div>
+      <div class="gallery-item g3">
+        <img src="images/gallery/img-4219.jpg" alt="Private">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Off the grid</span>
+          <span class="gallery-caption-num">003</span>
+        </div>
+      </div>
+      <div class="gallery-item g4">
+        <img src="images/gallery/img-4220.jpg" alt="Fighter">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">The fighter</span>
+          <span class="gallery-caption-num">004</span>
+        </div>
+      </div>
+      <div class="gallery-item g5">
+        <img src="images/gallery/img-4221.jpg" alt="Black & white">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">In transit</span>
+          <span class="gallery-caption-num">005</span>
+        </div>
+      </div>
+      <div class="gallery-item g6">
+        <img src="images/gallery/img-4222.jpg" alt="Portrait">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Portrait — 2024</span>
+          <span class="gallery-caption-num">006</span>
+        </div>
+      </div>
+      <div class="gallery-item g7">
+        <img src="images/gallery/img-4223.jpg" alt="Crowd">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">The crowd</span>
+          <span class="gallery-caption-num">007</span>
+        </div>
+      </div>
+      <div class="gallery-item g8">
+        <img src="images/gallery/img-4224.jpg" alt="Early">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Early days</span>
+          <span class="gallery-caption-num">008</span>
+        </div>
+      </div>
+      <div class="gallery-item g9">
+        <img src="images/gallery/img-4225.jpg" alt="Lights">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Blue lights</span>
+          <span class="gallery-caption-num">009</span>
+        </div>
+      </div>
+      <div class="gallery-item g10">
+        <img src="images/gallery/img-4226.jpg" alt="Illyrian stage">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Illyrian set</span>
+          <span class="gallery-caption-num">010</span>
+        </div>
+      </div>
+      <div class="gallery-item g11">
+        <img src="images/gallery/img-4227.jpg" alt="Festival">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">Festival — 2024</span>
+          <span class="gallery-caption-num">011</span>
+        </div>
+      </div>
+      <div class="gallery-item g12">
+        <img src="images/gallery/img-4228.jpg" alt="Ocean">
+        <div class="gallery-caption">
+          <span class="gallery-caption-text">On the water</span>
+          <span class="gallery-caption-num">012</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <p class="footer-tagline">A decade of dominance. One bloodline. One voice. From the streets of Pristina to the world's biggest stages.</p>
+      </div>
+      <div class="footer-col">
+        <h4>Listen</h4>
+        <a href="#">Spotify</a>
+        <a href="#">Apple Music</a>
+        <a href="#">YouTube</a>
+        <a href="#">SoundCloud</a>
+      </div>
+      <div class="footer-col">
+        <h4>Follow</h4>
+        <a href="#">Instagram</a>
+        <a href="#">TikTok</a>
+        <a href="#">Twitter</a>
+        <a href="#">Facebook</a>
+      </div>
+      <div class="footer-col">
+        <h4>Business</h4>
+        <a href="#">Management</a>
+        <a href="#">Booking</a>
+        <a href="#">Press</a>
+        <a href="#">Illyrian Bloodline</a>
+      </div>
+    </div>
+
+    <div class="footer-massive">NOIZY</div>
+
+    <div class="footer-base">
+      <div>© 2026 — Noizy. All rights reserved.</div>
+      <div>Illyrian Bloodline · Est. 2017</div>
+      <div>Pristina — Tirana — Worldwide</div>
+    </div>
+  </footer>
+
+  <script>
+    gsap.registerPlugin(ScrollTrigger);
+
+    /* ============================================
+       UNIFIED MOTION CONSTANTS
+    ============================================ */
+    const EASE = 'power2.out';           // gentler (was power4.out)
+    const EASE_SLOW = 'power3.out';      // for bigger reveals
+    const DUR_SHORT = 1.0;
+    const DUR_MED = 1.4;
+    const DUR_LONG = 1.8;
+    const STAGGER_DEFAULT = 0.1;
+
+    /* ============================================
+       CURSOR — slower lag, gentler transitions
+    ============================================ */
+    const cursor = document.querySelector('.cursor');
+    const follower = document.querySelector('.cursor-follower');
+    let mouseX = 0, mouseY = 0;
+    let followerX = 0, followerY = 0;
+
+    document.addEventListener('mousemove', (e) => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      gsap.to(cursor, { x: mouseX, y: mouseY, duration: 0.2, ease: EASE });
+    });
+
+    gsap.ticker.add(() => {
+      followerX += (mouseX - followerX) * 0.08;   // slower lag (was 0.15)
+      followerY += (mouseY - followerY) * 0.08;
+      follower.style.left = followerX + 'px';
+      follower.style.top = followerY + 'px';
+    });
+
+    const interactiveEls = document.querySelectorAll('a, button, .album-card, .shop-item, .gallery-item, .tour-item, .nav-logo');
+    interactiveEls.forEach(el => {
+      el.addEventListener('mouseenter', () => follower.classList.add('grow'));
+      el.addEventListener('mouseleave', () => follower.classList.remove('grow'));
+    });
+
+    document.addEventListener('mouseleave', () => {
+      cursor.classList.add('hidden');
+      follower.classList.add('hidden');
+    });
+    document.addEventListener('mouseenter', () => {
+      cursor.classList.remove('hidden');
+      follower.classList.remove('hidden');
+    });
+
+    /* ============================================
+       PRELOADER — gentler, slower
+    ============================================ */
+    const preloader = document.getElementById('preloader');
+    const preloaderWord = document.getElementById('preloaderWord');
+    const preloaderBar = document.getElementById('preloaderBar');
+    const preloaderPercent = document.getElementById('preloaderPercent');
+
+    // Fade in word gently
+    gsap.to(preloaderWord, {
+      opacity: 1,
+      y: 0,
+      duration: 1.2,
+      ease: EASE
+    });
+
+    // Slow progress bar
+    let progress = { v: 0 };
+    gsap.to(progress, {
+      v: 100,
+      duration: 3.0,
+      delay: 0.3,
+      ease: 'power1.inOut',
+      onUpdate: () => {
+        preloaderBar.style.width = progress.v + '%';
+        preloaderPercent.textContent = String(Math.floor(progress.v)).padStart(2, '0');
+      },
+      onComplete: () => {
+        const tl = gsap.timeline();
+        tl.to([preloaderWord, preloaderBar.parentElement, preloaderPercent], {
+          opacity: 0,
+          duration: 0.8,
+          ease: EASE
+        });
+        tl.to(preloader, {
+          opacity: 0,
+          duration: 0.8,
+          ease: EASE,
+          onComplete: () => preloader.style.display = 'none'
+        }, '-=0.4');
+        tl.call(() => initAnimations());
+      }
+    });
+
+    /* ============================================
+       HERO — slower, more deliberate reveals
+    ============================================ */
+    function initAnimations() {
+      // Hero letters — longer reveal
+      gsap.to('.hero-title .letter', {
+        y: 0,
+        duration: 1.8,
+        stagger: 0.09,
+        ease: EASE_SLOW
+      });
+
+      // Hero corner labels
+      gsap.to('.hero-label', {
+        opacity: 1,
+        duration: 1.4,
+        delay: 1.0,
+        stagger: 0.15,
+        ease: EASE
+      });
+
+      // Hero tagline
+      gsap.to('.hero-tagline', {
+        opacity: 1,
+        duration: 1.4,
+        delay: 1.3,
+        ease: EASE
+      });
+
+      // Hero bottom
+      gsap.to('.hero-bottom', {
+        opacity: 1,
+        duration: 1.4,
+        delay: 1.6,
+        ease: EASE
+      });
+
+      // Stats counter — slower for premium feel
+      document.querySelectorAll('.hero-stat-num').forEach(el => {
+        const target = parseInt(el.dataset.target);
+        const suffix = el.dataset.suffix || '';
+        gsap.to({ v: 0 }, {
+          v: target,
+          duration: 3.2,
+          delay: 1.8,
+          ease: 'power1.out',
+          onUpdate: function() {
+            el.textContent = Math.floor(this.targets()[0].v) + suffix;
+          }
+        });
+      });
+
+      // Ken Burns — slower
+      gsap.to('#heroImg', {
+        scale: 1,
+        duration: 40,
+        ease: 'power1.out'
+      });
+
+      // Parallax on hero image
+      gsap.to('#heroImg', {
+        yPercent: 25,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.hero',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.5           // smoother scrubbing
+        }
+      });
+
+      initScrollAnimations();
+    }
+
+    /* ============================================
+       SCROLL ANIMATIONS — unified pattern
+       Same reveal for every section for consistency
+    ============================================ */
+    function initScrollAnimations() {
+      // Section titles — consistent reveal everywhere
+      gsap.utils.toArray('.section-title').forEach(title => {
+        gsap.from(title, {
+          y: 60,
+          opacity: 0,
+          duration: DUR_MED,
+          ease: EASE_SLOW,
+          scrollTrigger: {
+            trigger: title,
+            start: 'top 85%'
+          }
+        });
+      });
+
+      // Section labels
+      gsap.utils.toArray('.section-label').forEach(label => {
+        gsap.from(label, {
+          x: -24,
+          opacity: 0,
+          duration: DUR_MED,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: label,
+            start: 'top 90%'
+          }
+        });
+      });
+
+      // Journey images — clip-path reveal (slower, smoother)
+      gsap.utils.toArray('.journey-image').forEach(img => {
+        gsap.to(img, {
+          clipPath: 'inset(0% 0 0 0)',
+          duration: DUR_LONG,
+          ease: EASE_SLOW,
+          scrollTrigger: {
+            trigger: img,
+            start: 'top 80%'
+          }
+        });
+        gsap.to(img.querySelector('img'), {
+          scale: 1,
+          duration: 2.2,
+          ease: EASE_SLOW,
+          scrollTrigger: {
+            trigger: img,
+            start: 'top 80%'
+          }
+        });
+        // Subtle parallax
+        gsap.to(img.querySelector('img'), {
+          yPercent: -12,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: img,
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 1.5
+          }
+        });
+      });
+
+      // Journey content reveal — consistent stagger
+      gsap.utils.toArray('.journey-content').forEach(content => {
+        gsap.from(content.children, {
+          y: 32,
+          opacity: 0,
+          duration: DUR_MED,
+          stagger: STAGGER_DEFAULT,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: content,
+            start: 'top 80%'
+          }
+        });
+      });
+
+      // Lyrics — gentle word reveal
+      gsap.utils.toArray('.lyrics-line').forEach(line => {
+        const words = line.querySelectorAll('.word');
+        gsap.to(words, {
+          y: 0,
+          duration: DUR_LONG,
+          stagger: 0.12,
+          ease: EASE_SLOW,
+          scrollTrigger: {
+            trigger: line,
+            start: 'top 85%'
+          }
+        });
+      });
+
+      // Album cards — horizontal row reveal
+      gsap.utils.toArray('.album-card').forEach((card, i) => {
+        gsap.from(card, {
+          y: 40,
+          opacity: 0,
+          duration: DUR_MED,
+          delay: i * 0.06,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: '.album-track',
+            start: 'top 85%'
+          }
+        });
+      });
+
+      // Shop items — unified reveal
+      gsap.utils.toArray('.shop-item').forEach((item, i) => {
+        gsap.from(item, {
+          y: 40,
+          opacity: 0,
+          duration: DUR_MED,
+          delay: i * 0.06,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: '.shop-track',
+            start: 'top 80%'
+          }
+        });
+      });
+
+      // Tour items
+      gsap.utils.toArray('.tour-item').forEach((item, i) => {
+        gsap.from(item, {
+          y: 30,
+          opacity: 0,
+          duration: DUR_MED,
+          delay: i * 0.08,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: item,
+            start: 'top 90%'
+          }
+        });
+      });
+
+      // Gallery — unified reveal
+      gsap.utils.toArray('.gallery-item').forEach((item, i) => {
+        gsap.from(item, {
+          opacity: 0,
+          y: 30,
+          duration: DUR_MED,
+          delay: (i % 3) * 0.08,
+          ease: EASE,
+          scrollTrigger: {
+            trigger: item,
+            start: 'top 92%'
+          }
+        });
+      });
+
+      // Footer massive text
+      gsap.from('.footer-massive', {
+        opacity: 0,
+        duration: DUR_LONG,
+        ease: EASE,
+        scrollTrigger: {
+          trigger: '.footer-massive',
+          start: 'top 92%'
+        }
+      });
+      gsap.to('.footer-massive', {
+        y: -30,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '.footer-massive',
+          start: 'top bottom',
+          end: 'bottom top',
+          scrub: 1.5
+        }
+      });
+    }
+
+    /* ============================================
+       NAV HIDE/SHOW ON SCROLL
+    ============================================ */
+    const nav = document.getElementById('nav');
+    let lastScrollY = 0;
+    window.addEventListener('scroll', () => {
+      const currentY = window.scrollY;
+      // Don't hide nav while mobile menu is open
+      if (navMenu.classList.contains('open')) {
+        nav.classList.remove('hidden');
+        return;
+      }
+      if (currentY > 200 && currentY > lastScrollY) {
+        nav.classList.add('hidden');
+      } else {
+        nav.classList.remove('hidden');
+      }
+      lastScrollY = currentY;
+    });
+
+    /* ============================================
+       MAGNETIC BUTTONS — gentler pull
+    ============================================ */
+    document.querySelectorAll('.tour-btn, .shop-btn').forEach(btn => {
+      btn.addEventListener('mousemove', (e) => {
+        const rect = btn.getBoundingClientRect();
+        const x = e.clientX - rect.left - rect.width / 2;
+        const y = e.clientY - rect.top - rect.height / 2;
+        gsap.to(btn, {
+          x: x * 0.2,            // gentler pull (was 0.3)
+          y: y * 0.2,
+          duration: 0.8,
+          ease: EASE
+        });
+      });
+      btn.addEventListener('mouseleave', () => {
+        gsap.to(btn, {
+          x: 0,
+          y: 0,
+          duration: 1.0,
+          ease: 'power2.out'     // softer return (no bouncy elastic)
+        });
+      });
+    });
+
+    /* ============================================
+       HORIZONTAL DRAG + WHEEL — reusable for any track
+    ============================================ */
+    function attachDragScroll(el) {
+      if (!el) return;
+      let isDown = false;
+      let startX, scrollLeft;
+      el.addEventListener('mousedown', (e) => {
+        isDown = true;
+        startX = e.pageX - el.offsetLeft;
+        scrollLeft = el.scrollLeft;
+      });
+      el.addEventListener('mouseleave', () => isDown = false);
+      el.addEventListener('mouseup', () => isDown = false);
+      el.addEventListener('mousemove', (e) => {
+        if (!isDown) return;
+        e.preventDefault();
+        const x = e.pageX - el.offsetLeft;
+        const walk = (x - startX) * 2;
+        el.scrollLeft = scrollLeft - walk;
+      });
+      el.addEventListener('wheel', (e) => {
+        if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+          el.scrollLeft += e.deltaY;
+        }
+      });
+    }
+
+    attachDragScroll(document.getElementById('shopTrackWrap'));
+    attachDragScroll(document.getElementById('albumTrackWrap'));
+
+    /* ============================================
+       MOBILE MENU TOGGLE
+    ============================================ */
+    const navToggle = document.getElementById('navToggle');
+    const navMenu = document.getElementById('navMenu');
+
+    function closeMenu() {
+      navToggle.classList.remove('open');
+      navMenu.classList.remove('open');
+      navToggle.setAttribute('aria-label', 'Open menu');
+      document.body.style.overflow = '';
+    }
+
+    function openMenu() {
+      navToggle.classList.add('open');
+      navMenu.classList.add('open');
+      navToggle.setAttribute('aria-label', 'Close menu');
+      document.body.style.overflow = 'hidden';
+    }
+
+    navToggle.addEventListener('click', () => {
+      if (navMenu.classList.contains('open')) closeMenu();
+      else openMenu();
+    });
+
+    /* ============================================
+       SMOOTH ANCHOR SCROLL — handles nav offset, closes menu
+    ============================================ */
+    function smoothScrollTo(targetY) {
+      const startY = window.scrollY;
+      const distance = targetY - startY;
+      const duration = Math.min(1400, Math.max(800, Math.abs(distance) * 0.6));
+      const startTime = performance.now();
+
+      // power3.out easing
+      const ease = (t) => 1 - Math.pow(1 - t, 3);
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / duration, 1);
+        window.scrollTo(0, startY + distance * ease(progress));
+        if (progress < 1) requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        const href = this.getAttribute('href');
+
+        // Close mobile menu first if open
+        if (navMenu.classList.contains('open')) {
+          closeMenu();
+        }
+
+        if (href === '#') { 
+          e.preventDefault();
+          smoothScrollTo(0);
+          return;
+        }
+
+        const target = document.querySelector(href);
+        if (target) {
+          e.preventDefault();
+          // Account for fixed nav height
+          const navHeight = 0; // section already has scroll-margin-top: 80px
+          const targetY = target.getBoundingClientRect().top + window.scrollY - navHeight;
+          smoothScrollTo(targetY);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
